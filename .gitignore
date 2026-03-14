@@ -1,0 +1,13 @@
+DeepFakeVideoDetection/dataset/
+
+*.mp4
+*.avi
+*.mov
+
+*.zip
+*.h5
+*.pth
+*.pt
+
+venv/
+__pycache__/
