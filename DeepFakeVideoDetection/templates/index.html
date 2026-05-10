@@ -3,93 +3,142 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Deepfake Video Detection</title>
-    <link
-      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap"
-      rel="stylesheet"
-    />
+    <title>Deepfake Detection</title>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
   </head>
   <body>
-    <div class="header">
-      <h1>Deepfake <span>Video Detection</span></h1>
-      <p class="subtitle">
-        Upload a video and let the model determine its authenticity
-      </p>
-    </div>
+    <div class="layout">
 
-    <div class="container">
-      <!-- Upload Section -->
-      <div class="section">
-        <div class="section-label">
-          <div class="section-icon">📤</div>
-          <h2>Upload Video</h2>
-        </div>
+      <!-- ══ SIDEBAR — result hero ══ -->
+      <aside class="sidebar">
 
-        <div class="input-container" id="dropZone">
-          <span class="upload-icon">🎬</span>
-          <span class="upload-hint">
-            <h4>Supported formats: MP4, MOV, AVI, WEBM</h4>
-          </span>
-          <input
-            type="file"
-            id="videoInput"
-            accept="video/*"
-            onchange="previewVideo(event)"
-          />
-        </div>
-
-        <div class="file-info" id="fileInfo"></div>
-
-        <button onclick="submitVideo()">
-          <h3>⚡ Detect Deepfake</h3>
-        </button>
-
-        <div class="spinner" id="videoSpinner">
-          <div class="spinner-dots">
-            <span></span><span></span><span></span>
+        <div class="sidebar-brand">
+          <div class="brand-badge">
+            <span class="brand-dot" id="statusDot"></span>
+            <span class="brand-badge-text" id="statusText">STANDBY</span>
           </div>
-          <h4>📽️ Analyzing video frames…</h4>
-        </div>
-      </div>
-
-      <!-- Video Preview + Result Section -->
-      <div class="section">
-        <div class="section-label">
-          <div class="section-icon">🎥</div>
-          <h2>Video Preview</h2>
+          <h1 class="brand-title">DEEP<em>FAKE</em><span>DETECTION</span></h1>
+          <p class="brand-sub">Frame Analysis &nbsp;·&nbsp; Computer Vision &nbsp;·&nbsp; Media Forensics</p>
         </div>
 
-        <div class="preview-container" id="previewContainer">
-          <video id="videoPlayer" controls></video>
+        <div class="sidebar-divider"></div>
 
-          <!-- Empty state shown before upload -->
-          <div class="empty-state" id="emptyState">
-            <div class="empty-state-visual">
-              <div class="pulse-ring"></div>
-              <div class="pulse-ring"></div>
-              <div class="pulse-ring"></div>
-              <div class="play-icon-wrap">
-                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M8 5v14l11-7z" />
-                </svg>
+        <!-- Last Result -->
+        <div class="stat-card" id="statCardResult">
+          <span class="stat-label">Last Result</span>
+          <span class="stat-value idle" id="statResult">— —</span>
+          <div class="stat-tag" id="statResultTag">AWAITING INPUT</div>
+        </div>
+
+        <!-- Confidence -->
+        <div class="stat-card">
+          <span class="stat-label">Confidence Score</span>
+          <span class="stat-value idle mono" id="statConfidence">0.00</span>
+          <div class="stat-bar-wrap">
+            <div class="stat-bar" id="statConfidenceBar" style="width:0%"></div>
+          </div>
+        </div>
+
+        <!-- Frames Scanned -->
+        <div class="stat-card">
+          <span class="stat-label">Frames Scanned</span>
+          <span class="stat-value idle mono" id="statFramesScanned">0</span>
+          <div class="stat-dots" id="statDots">
+            <span class="dot"></span><span class="dot"></span>
+            <span class="dot"></span><span class="dot"></span>
+            <span class="dot"></span>
+          </div>
+        </div>
+
+        <!-- Frames Analyzed -->
+        <div class="stat-card">
+          <span class="stat-label">Frames Analyzed</span>
+          <span class="stat-value idle mono" id="statFramesAnalyzed">0</span>
+          <span class="stat-note" id="statAnalyzedNote">of max 20</span>
+        </div>
+
+        <div class="sidebar-footer">
+          Deepfake Detection System &nbsp;·&nbsp; AI Vision Model
+        </div>
+
+      </aside>
+
+      <!-- ══ MAIN — upload + preview ══ -->
+      <main class="main">
+
+        <div class="topbar">
+          <div class="topbar-title">Analysis Workbench</div>
+          <div class="topbar-meta">
+            <span class="topbar-dot"></span>
+            <span id="topbarStatus">Ready — upload a video to begin</span>
+          </div>
+        </div>
+
+        <div class="panels">
+
+          <!-- Upload panel — top, fixed height -->
+          <div class="panel panel-upload" id="uploadPanel">
+            <div class="panel-header">
+              <div class="panel-icon">📤</div>
+              <h2 class="panel-title">Upload Video</h2>
+              <span class="panel-num">01 / 02</span>
+            </div>
+
+            <div class="upload-zone" id="dropZone">
+              <span class="upload-icon">🎬</span>
+              <span class="upload-hint">MP4 · MOV · AVI · WEBM</span>
+              <input type="file" id="videoInput" accept="video/*" onchange="previewVideo(event)" />
+            </div>
+
+            <div class="file-info" id="fileInfo"></div>
+
+            <button class="detect-btn" id="detectBtn" onclick="submitVideo()">
+              <span class="detect-btn-icon">⚡</span>
+              Scan for Deepfake
+            </button>
+
+            <div class="spinner" id="videoSpinner">
+              <div class="spinner-dots"><span></span><span></span><span></span></div>
+              <span>Analyzing frames…</span>
+            </div>
+          </div>
+
+          <!-- Preview panel — bottom, fills remaining height -->
+          <div class="panel panel-preview" id="previewPanel">
+            <div class="panel-header">
+              <div class="panel-icon">🎥</div>
+              <h2 class="panel-title">Video Preview</h2>
+              <span class="panel-num">02 / 02</span>
+            </div>
+
+            <div class="preview-container" id="previewContainer">
+              <video id="videoPlayer" controls></video>
+              <div class="empty-state" id="emptyState">
+                <div class="pulse-wrap">
+                  <div class="pulse-ring"></div>
+                  <div class="pulse-ring"></div>
+                  <div class="pulse-ring"></div>
+                  <div class="play-icon">
+                    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  </div>
+                </div>
+                <span class="empty-label">Awaiting Input</span>
+                <div class="empty-tags">
+                  <span class="tag">MP4</span>
+                  <span class="tag">MOV</span>
+                  <span class="tag">AVI</span>
+                  <span class="tag">WEBM</span>
+                </div>
               </div>
             </div>
-            <h3>No video uploaded yet</h3>
-            <p>Upload a video on the left to preview it here</p>
+
           </div>
+
         </div>
+      </main>
 
-        <div class="divider"></div>
-
-        <div class="result" id="detectionResult"></div>
-      </div>
     </div>
-
-    <div class="footer">
-      <h4>Deepfake Detection System &nbsp;·&nbsp; AI Vision Model</h4>
-    </div>
-
     <script src="{{ url_for('static', filename='script.js') }}"></script>
   </body>
 </html>

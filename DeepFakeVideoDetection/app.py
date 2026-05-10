@@ -13,9 +13,9 @@ app = Flask(__name__)
 model = tf.keras.models.load_model('./model/deepfake_video_model.h5')
 
 # Define constants
-IMG_SIZE = 224
-MAX_SEQ_LENGTH = 20
-NUM_FEATURES = 2048
+IMG_SIZE = 224      # frame resolution
+MAX_SEQ_LENGTH = 20     # max frames analyzed
+NUM_FEATURES = 2048     # feature vector size
 
 # Define the feature extractor (InceptionV3)
 def build_feature_extractor():
@@ -92,15 +92,23 @@ def predict():
     video.save(video_path)
     
     frames = load_video(video_path)
+    frames_scanned = len(frames)
+    frames_analyzed = min(MAX_SEQ_LENGTH, len(frames))
+    
     frame_features, frame_mask = prepare_single_video(frames)
     
     prediction = model.predict([frame_features, frame_mask])[0]
     result = 'FAKE' if prediction >= 0.51 else 'REAL'
-    confidence = float(prediction)  # Convert to Python float for JSON serialization
+    confidence = float(prediction)
     
-    os.remove(video_path)  # Clean up the uploaded video
+    os.remove(video_path)
     
-    return jsonify({'result': result, 'confidence': confidence})
+    return jsonify({
+        'result': result,
+        'confidence': confidence,
+        'frames_scanned': int(frames_scanned),
+        'frames_analyzed': int(frames_analyzed)
+    })
 
 if __name__ == '__main__':
     if not os.path.exists('uploads'):
